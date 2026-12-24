@@ -2,12 +2,12 @@ import { formatLength, formatPct } from './units.js';
 
 function pickSupportedMime() {
   const candidates = [
-    'video/webm;codecs=h264',
     'video/mp4;codecs=avc1.42E01E',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=h264',
     'video/webm;codecs=vp8',
     'video/webm',
-    'video/webm;codecs=vp9',
-    'video/mp4',
   ];
   if (typeof MediaRecorder === 'undefined') return '';
   for (const type of candidates) {
