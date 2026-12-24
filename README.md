@@ -16,7 +16,7 @@ Standalone interactive 3D diorama illustrating conceptual PROWAG / ADA curb ramp
 - **Presets & Camera Views:** One-click scenarios (`Within Ref`, `Steep Cross`, `Failed Pour`) and free-orbit camera views (`Overview`, `Ramp`, `Side Level`).
 - **Dual Unit System:** Live **US Customary / SI Metric** toggle.
 - **Performance:** Vanilla Three.js + Vite ES modules, capped pixel ratio (`1.5`), baked shadow map (`autoUpdate = false`), contact shadows for moving actors, and zero live-HUD backdrop blurs.
-- **Discreet Video Export:** Press `R` (or click the small footer `Rec` trigger) to run a 16-second automated orbit export in `1:1` or `16:9` at `1080p`, `2K`, or `4K`.
+- **Discreet Video Export:** Press `R` (or click the small footer `Rec` trigger) to run a 30-second automated orbit export in `1:1` or `16:9` at `1080p`, `2K`, or `4K`.
 
 ## Local Development
 
