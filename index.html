@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self';" />
+    <meta name="referrer" content="no-referrer" />
+    <title>ADA Curb Ramp Checker — Downtown Plaza Diorama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <span class="loading-title">ADA Curb Ramp Checker</span>
+        <span class="loading-sub" id="loading-sub">Preparing downtown plaza…</span>
+      </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Projected 3D Engineering Callout Layer -->
+    <div id="callout-layer" class="callout-layer" aria-hidden="true">
+      <div class="scene-tag" id="tag-run">Run 7.5%</div>
+      <div class="scene-tag" id="tag-cross">Cross 1.5%</div>
+      <div class="scene-tag" id="tag-flare">Flare 8.5%</div>
+      <div class="scene-tag" id="tag-land">Landing 4.5 ft</div>
+      <div class="scene-tag" id="tag-gutter">Gutter 3.0%</div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="hud-header">
+      <div class="title-block">
+        <span class="eyebrow">Conceptual Field Simulation</span>
+        <h1>ADA Curb Ramp Checker</h1>
+      </div>
+      <div class="header-actions">
+        <div class="status-pill is-clear" id="status-pill" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-text">Within Ref Range</span>
+        </div>
+        <div class="unit-toggle" role="group" aria-label="Unit system">
+          <button type="button" id="btn-unit-us" class="is-active" data-unit="us">US</button>
+          <button type="button" id="btn-unit-si" data-unit="si">SI</button>
+        </div>
+        <button
+          type="button"
+          id="btn-panel-toggle"
+          class="icon-btn panel-toggle-mobile"
+          title="Toggle controls"
+          aria-label="Toggle controls"
+          aria-expanded="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Telemetry Strip -->
+    <aside class="telemetry-strip" aria-label="Live ADA ramp telemetry">
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Run Slope</span><span class="lbl-short">RUN</span></span>
+        <span class="metric-value" id="metric-run">--%</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Cross Slope</span><span class="lbl-short">CRS</span></span>
+        <span class="metric-value" id="metric-cross">--%</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Flare Slope</span><span class="lbl-short">FLR</span></span>
+        <span class="metric-value" id="metric-flare">--%</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Landing Width</span><span class="lbl-short">LND</span></span>
+        <span class="metric-value" id="metric-land">-- ft</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Gutter Slope</span><span class="lbl-short">GTR</span></span>
+        <span class="metric-value" id="metric-gutter">--%</span>
+      </div>
+    </aside>
+
+    <!-- Interactive Control Panel -->
+    <section class="control-panel" id="control-panel" aria-label="Simulation controls">
+      <div class="panel-section">
+        <div class="section-label">Scenarios</div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn is-active" data-preset="ref">Within Ref</button>
+          <button type="button" class="preset-btn" data-preset="cross">Steep Cross</button>
+          <button type="button" class="preset-btn" data-preset="fail">Failed Pour</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-run">Running Slope (max 8.3% ref)</label>
+            <span class="ctrl-val" id="val-run">7.5%</span>
+          </div>
+          <input id="ctrl-run" type="range" min="4.0" max="14.0" step="0.1" value="7.5" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-cross">Cross Slope (max 2.0% ref)</label>
+            <span class="ctrl-val" id="val-cross">1.5%</span>
+          </div>
+          <input id="ctrl-cross" type="range" min="0.5" max="6.0" step="0.1" value="1.5" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-flare">Side Flare (max 10.0% ref)</label>
+            <span class="ctrl-val" id="val-flare">8.5%</span>
+          </div>
+          <input id="ctrl-flare" type="range" min="5.0" max="16.0" step="0.5" value="8.5" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-land" id="lbl-land">Landing Width (min 4.0 ft ref)</label>
+            <span class="ctrl-val" id="val-land">4.5 ft</span>
+          </div>
+          <input id="ctrl-land" type="range" min="2.5" max="6.5" step="0.1" value="4.5" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-gutter">Gutter Counter-Slope (5% ref)</label>
+            <span class="ctrl-val" id="val-gutter">3.0%</span>
+          </div>
+          <input id="ctrl-gutter" type="range" min="1.0" max="8.0" step="0.2" value="3.0" />
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Camera View</div>
+        <div class="preset-row">
+          <button type="button" class="cam-btn is-active" data-cam="overview">Overview</button>
+          <button type="button" class="cam-btn" data-cam="ramp">Ramp</button>
+          <button type="button" class="cam-btn" data-cam="level">Side Level</button>
+        </div>
+      </div>
+
+      <div class="panel-section toggles-grid">
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-heat" checked />
+          <span>Heatmap</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-tags" checked />
+          <span>3D Labels</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-pond" checked />
+          <span>Ponding</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-wc" checked />
+          <span>Wheelchair</span>
+        </label>
+      </div>
+
+      <div class="panel-note" id="panel-advisory">
+        Adjust ramp, cross, flare, and gutter slopes to inspect conceptual PROWAG/ADA reference thresholds and drainage ponding at the detectable warning pad.
+      </div>
+    </section>
+
+    <!-- Recording Progress Overlay -->
+    <div class="record-banner" id="record-banner" hidden>
+      <span class="rec-dot"></span>
+      <span id="record-status-text">Recording 1:1 2K orbit… 0%</span>
+      <button type="button" id="btn-record-stop" class="btn-stop">Stop</button>
+    </div>
+
+    <!-- Discreet Export Dialog -->
+    <div class="modal-backdrop" id="record-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+        <div class="modal-head">
+          <h2 id="record-modal-title">Export Showcase Clip</h2>
+          <button type="button" id="btn-record-close" class="icon-btn" aria-label="Close">×</button>
+        </div>
+        <p class="modal-desc">
+          Runs a smooth 16-second automated orbit and downloads the composited canvas recording (H.264/VP8 preferred). Press <code>R</code> anytime to toggle.
+        </p>
+        <div class="aspect-options" role="radiogroup" aria-label="Aspect ratio">
+          <button type="button" class="aspect-btn is-active" data-aspect="1:1">
+            <strong>1:1 Square</strong>
+            <span id="lbl-aspect-1x1">1440 × 1440</span>
+          </button>
+          <button type="button" class="aspect-btn" data-aspect="16:9">
+            <strong>16:9 Wide</strong>
+            <span id="lbl-aspect-16x9">2560 × 1440</span>
+          </button>
+        </div>
+        <div class="res-options" role="radiogroup" aria-label="Resolution">
+          <button type="button" class="res-btn" data-res="1080p">
+            <strong>1080p</strong>
+            <span>16 Mbps</span>
+          </button>
+          <button type="button" class="res-btn is-active" data-res="2k">
+            <strong>2K QHD</strong>
+            <span>28 Mbps</span>
+          </button>
+          <button type="button" class="res-btn" data-res="4k">
+            <strong>4K UHD</strong>
+            <span>48 Mbps</span>
+          </button>
+        </div>
+        <p class="mobile-hint" id="mobile-rec-hint" hidden>
+          Tip: Desktop Chrome delivers smoother frame pacing for 2K/4K export.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="btn-record-cancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="btn-record-start" class="btn-primary">Start 16s Recording</button>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="fps-pill"
+      class="fps-pill"
+      title="Click to minimize/expand FPS readout"
+      aria-label="Toggle FPS counter"
+    >
+      <span class="fps-dot" id="fps-dot"></span>
+      <span id="fps-text">-- FPS</span>
+    </button>
+
+    <!-- Discreet Info / Disclaimer & Credit Footer -->
+    <footer class="hud-footer">
+      <span class="footer-copy">
+        <strong>Educational visualization only</strong> — not for ADA/PROWAG compliance certification, final grading, or PE sign-off.
+        Always verify field grades with a calibrated smart level and approved plans.
+        <span class="footer-credit">· Created by Julian Gomez</span>
+      </span>
+      <span class="footer-right">
+        <span class="kbd-hint">Drag to orbit · Scroll/pinch to zoom</span>
+        <button
+          type="button"
+          id="btn-footer-rec"
+          class="footer-rec-btn"
+          title="Export showcase clip (R)"
+          aria-label="Open video export"
+        >
+          <span class="footer-rec-dot" aria-hidden="true"></span>
+          <span>Rec</span>
+        </button>
+      </span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
